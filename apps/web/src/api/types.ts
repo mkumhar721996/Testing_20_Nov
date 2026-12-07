@@ -19,3 +19,5 @@ export type Dashboard = {
 }
 
 export type NewMovement = { itemId: string; quantity: number; direction: Direction }
+
+export type UploadedImage = { filename: string; content_type: string; size: number }

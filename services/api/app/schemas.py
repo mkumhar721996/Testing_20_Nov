@@ -44,3 +44,9 @@ class DashboardRead(BaseModel):
     movements_today: int
     item_count: int
     recent_movements: list[RecentMovement]
+
+
+class UploadRead(BaseModel):
+    filename: str
+    content_type: str
+    size: int

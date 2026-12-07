@@ -1,4 +1,4 @@
-import type { Dashboard, Item, NewMovement } from './types'
+import type { Dashboard, Item, NewMovement, UploadedImage } from './types'
 
 const BASE = '/api'
 
@@ -36,4 +36,11 @@ export async function recordMovement(m: NewMovement): Promise<void> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ item_id: m.itemId, quantity: m.quantity, direction: m.direction }),
   })
+}
+
+// No Content-Type header: the browser adds the multipart boundary.
+export async function uploadImage(file: File): Promise<UploadedImage> {
+  const body = new FormData()
+  body.append('file', file)
+  return (await request<UploadedImage>('/uploads', { method: 'POST', body }))!
 }

@@ -52,6 +52,11 @@ it('refreshes the figures, closes the drawer and toasts after a save (AC 4, 5)',
   expect(screen.getByRole('status')).toHaveTextContent('Movement saved. Figures updated.')
 })
 
+it('mounts the image upload control in the populated view', async () => {
+  render(<DashboardPage />)
+  expect(await screen.findByLabelText('Image')).toBeInTheDocument()
+})
+
 it('shows a loading status first', () => {
   vi.mocked(getDashboard).mockReturnValue(new Promise(() => {}))
   render(<DashboardPage />)

@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import type { RecentMovement } from '../../api/types'
 import './dashboard.css'
 import { MovementDrawer } from './MovementDrawer'
+import { ImageUpload } from '../uploads/ImageUpload'
 import { Toast } from './Toast'
 import { useDashboard } from './useDashboard'
 
@@ -172,6 +173,13 @@ export function DashboardPage() {
             </div>
           </div>
           <MovementsTable rows={rows} />
+        </div>
+
+        <div className="card">
+          <div className="card-head">
+            <h3>Upload image</h3>
+          </div>
+          <ImageUpload />
         </div>
       </div>
 

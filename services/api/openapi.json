@@ -41,6 +41,31 @@
           "422": { "description": "Quantity of zero or less, or an unknown direction" }
         }
       }
+    },
+    "/uploads": {
+      "post": {
+        "operationId": "uploadImage",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["file"],
+                "properties": { "file": { "type": "string", "format": "binary" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "JPG, JPEG or PNG of at most 5,242,880 bytes accepted (validated, not stored)",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UploadRead" } } }
+          },
+          "413": { "description": "detail.code is file_too_large" },
+          "415": { "description": "detail.code is file_type_not_allowed (extension, content or extension/content mismatch)" }
+        }
+      }
     }
   },
   "components": {
@@ -96,6 +121,15 @@
           "quantity": { "type": "integer" },
           "direction": { "$ref": "#/components/schemas/Direction" },
           "occurred_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "UploadRead": {
+        "type": "object",
+        "required": ["filename", "content_type", "size"],
+        "properties": {
+          "filename": { "type": "string" },
+          "content_type": { "type": "string" },
+          "size": { "type": "integer" }
         }
       }
     }
