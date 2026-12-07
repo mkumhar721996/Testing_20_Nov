@@ -2,17 +2,21 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import './shell.css'
 
-const SECTIONS = [
+export type SectionId = 'overview' | 'items' | 'reports' | 'settings'
+
+const SECTIONS: { id: SectionId; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'items', label: 'Items' },
   { id: 'reports', label: 'Reports' },
   { id: 'settings', label: 'Settings' },
 ]
 
-// Only Overview exists yet; the other links are inert placeholders.
-const CURRENT_SECTION = 'overview'
+// Overview and Items have screens; the other links are inert placeholders.
+const NAVIGABLE: SectionId[] = ['overview', 'items']
 
-export function AppShell({ children }: { children: ReactNode }) {
+type Props = { children: ReactNode; current?: SectionId; onNavigate?: (section: SectionId) => void }
+
+export function AppShell({ children, current = 'overview', onNavigate }: Props) {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
@@ -43,7 +47,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                   className="shell-link"
                   href="#"
                   data-nav-key={s.id}
-                  aria-current={s.id === CURRENT_SECTION ? 'page' : undefined}
+                  aria-current={s.id === current ? 'page' : undefined}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    if (NAVIGABLE.includes(s.id)) onNavigate?.(s.id)
+                  }}
                 >
                   {s.label}
                 </a>
