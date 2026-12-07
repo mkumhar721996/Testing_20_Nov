@@ -30,6 +30,14 @@ export async function getItems(): Promise<Item[]> {
   return (await request<Item[]>('/items'))!
 }
 
+export async function login(email: string, password: string): Promise<void> {
+  await request('/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  })
+}
+
 export async function recordMovement(m: NewMovement): Promise<void> {
   await request('/stock-movements', {
     method: 'POST',

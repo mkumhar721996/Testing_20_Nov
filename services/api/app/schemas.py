@@ -11,6 +11,15 @@ class MovementCreate(BaseModel):
     direction: Literal["in", "out"]
 
 
+class LoginRequest(BaseModel):
+    email: str = Field(min_length=1)
+    password: str = Field(min_length=1)
+
+
+class LoginResponse(BaseModel):
+    email: str
+
+
 class MovementRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
