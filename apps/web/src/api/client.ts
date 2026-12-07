@@ -1,4 +1,4 @@
-import type { Dashboard, Item, NewMovement } from './types'
+import type { Dashboard, Item, LoginResult, NewMovement } from './types'
 
 const BASE = '/api'
 
@@ -20,6 +20,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T | undefin
     throw new ApiError(res.status, detail?.code, detail?.on_hand)
   }
   return res.status === 204 ? undefined : ((await res.json()) as T)
+}
+
+export async function login(username: string, password: string): Promise<string> {
+  const res = await request<LoginResult>('/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password }),
+  })
+  return res!.access_token
 }
 
 export async function getDashboard(): Promise<Dashboard> {

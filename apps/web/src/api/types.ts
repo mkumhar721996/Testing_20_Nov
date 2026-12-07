@@ -1,5 +1,7 @@
 export type Direction = 'in' | 'out'
 
+export type LoginResult = { access_token: string }
+
 export type Item = { id: string; name: string; bin: string; on_hand: number }
 
 export type RecentMovement = {
