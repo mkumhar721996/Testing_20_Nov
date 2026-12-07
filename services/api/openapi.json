@@ -41,11 +41,129 @@
           "422": { "description": "Quantity of zero or less, or an unknown direction" }
         }
       }
+    },
+    "/departments": {
+      "get": {
+        "operationId": "listDepartments",
+        "responses": {
+          "200": {
+            "description": "Flat list of departments (HR only), no parent or children",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/NamedRef" } } } }
+          },
+          "403": { "description": "Caller is not HR" }
+        }
+      }
+    },
+    "/jobs": {
+      "get": {
+        "operationId": "listJobs",
+        "responses": {
+          "200": {
+            "description": "Jobs of the organisation (HR only)",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/NamedRef" } } } }
+          },
+          "403": { "description": "Caller is not HR" }
+        }
+      }
+    },
+    "/managers": {
+      "get": {
+        "operationId": "listManagers",
+        "responses": {
+          "200": {
+            "description": "Employees who can be picked as manager (HR only)",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/NamedRef" } } } }
+          },
+          "403": { "description": "Caller is not HR" }
+        }
+      }
+    },
+    "/employees/{employee_id}": {
+      "get": {
+        "operationId": "getEmployee",
+        "responses": {
+          "200": {
+            "description": "Current job, department and manager; viewer says how the caller relates to the employee",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EmployeeRead" } } }
+          },
+          "403": { "description": "Caller is neither HR, the employee nor the employee's manager" },
+          "404": { "description": "detail.code is employee_not_found" }
+        }
+      }
+    },
+    "/employees/{employee_id}/structure": {
+      "put": {
+        "operationId": "saveStructure",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StructureUpdate" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved; the employee with the new values",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EmployeeRead" } } }
+          },
+          "403": { "description": "Caller is not HR" },
+          "404": { "description": "detail.code is employee_not_found" },
+          "422": { "description": "detail.code is invalid_structure; detail.errors maps job_id, department_id, manager_id, effective_date or form to a reason" }
+        }
+      }
+    },
+    "/employees/{employee_id}/history": {
+      "get": {
+        "operationId": "listEmploymentHistory",
+        "responses": {
+          "200": {
+            "description": "Job, department and manager changes, newest effective date first",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/HistoryRead" } } } }
+          },
+          "403": { "description": "Only HR and the employee see history; managers do not" },
+          "404": { "description": "detail.code is employee_not_found" }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
       "Direction": { "type": "string", "enum": ["in", "out"] },
+      "NamedRef": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": { "id": { "type": "string", "format": "uuid" }, "name": { "type": "string" } }
+      },
+      "EmployeeRead": {
+        "type": "object",
+        "required": ["id", "name", "job", "department", "manager", "viewer"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "job": { "oneOf": [{ "$ref": "#/components/schemas/NamedRef" }, { "type": "null" }] },
+          "department": { "oneOf": [{ "$ref": "#/components/schemas/NamedRef" }, { "type": "null" }] },
+          "manager": { "oneOf": [{ "$ref": "#/components/schemas/NamedRef" }, { "type": "null" }] },
+          "viewer": { "type": "string", "enum": ["hr", "self", "manager"] }
+        }
+      },
+      "StructureUpdate": {
+        "type": "object",
+        "properties": {
+          "job_id": { "type": ["string", "null"], "format": "uuid" },
+          "department_id": { "type": ["string", "null"], "format": "uuid" },
+          "manager_id": { "type": ["string", "null"], "format": "uuid" },
+          "effective_date": { "type": ["string", "null"], "format": "date" }
+        }
+      },
+      "HistoryRead": {
+        "type": "object",
+        "required": ["id", "field", "from_name", "to_name", "effective_date", "recorded_at"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "field": { "type": "string", "enum": ["job", "department", "manager"] },
+          "from_name": { "type": ["string", "null"] },
+          "to_name": { "type": "string" },
+          "effective_date": { "type": "string", "format": "date" },
+          "recorded_at": { "type": "string", "format": "date-time" }
+        }
+      },
       "ItemRead": {
         "type": "object",
         "required": ["id", "name", "bin", "on_hand"],

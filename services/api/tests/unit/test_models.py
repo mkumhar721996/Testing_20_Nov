@@ -27,3 +27,9 @@ def test_zero_quantity_movement_is_rejected(session, item_a):
     )
     with pytest.raises(IntegrityError):
         session.commit()
+
+
+def test_departments_are_flat():
+    from app.models import Department
+
+    assert "parent_id" not in Department.__table__.c
