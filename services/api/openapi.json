@@ -24,6 +24,23 @@
         }
       }
     },
+    "/auth/login": {
+      "post": {
+        "operationId": "login",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequest" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed in",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginResponse" } } }
+          },
+          "401": { "description": "detail.code is invalid_credentials, for a wrong username or a wrong password alike" },
+          "422": { "description": "Empty username or password" }
+        }
+      }
+    },
     "/stock-movements": {
       "post": {
         "operationId": "recordMovement",
@@ -45,6 +62,19 @@
   },
   "components": {
     "schemas": {
+      "LoginRequest": {
+        "type": "object",
+        "required": ["username", "password"],
+        "properties": {
+          "username": { "type": "string", "minLength": 1 },
+          "password": { "type": "string", "minLength": 1 }
+        }
+      },
+      "LoginResponse": {
+        "type": "object",
+        "required": ["access_token"],
+        "properties": { "access_token": { "type": "string" } }
+      },
       "Direction": { "type": "string", "enum": ["in", "out"] },
       "ItemRead": {
         "type": "object",
